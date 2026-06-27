@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "=== Point Balatro — Setup ==="
+echo "=== Tecta — Setup ==="
 echo ""
 
 echo "[1/2] Installing dependencies..."

@@ -1,7 +1,11 @@
 import { useEffect, useRef } from 'react';
 import type { Phase } from '@/lib/crdt-schema';
 
-const AUDIO_PATHS = ['/music/theme.mp3', '/music/theme.ogg', '/music/theme.wav'];
+const DEFAULT_AUDIO_PATHS = ['/music/theme.mp3', '/music/theme.ogg', '/music/theme.wav'];
+
+function getPaths(src?: string): string[] {
+  return src ? [src] : DEFAULT_AUDIO_PATHS;
+}
 
 let ctx: AudioContext | null = null;
 
@@ -14,11 +18,11 @@ function getCtx(): AudioContext {
 let cachedBuffer: AudioBuffer | null = null;
 let fileCheckDone = false;
 
-async function findAudioFile(): Promise<AudioBuffer | null> {
-  if (cachedBuffer) return cachedBuffer;
-  if (fileCheckDone) return null;
+async function findAudioFile(src?: string): Promise<AudioBuffer | null> {
+  if (cachedBuffer && !src) return cachedBuffer;
+  if (fileCheckDone && !src) return null;
   const c = getCtx();
-  for (const path of AUDIO_PATHS) {
+  for (const path of getPaths(src)) {
     try {
       const res = await fetch(path);
       if (!res.ok) {
@@ -27,8 +31,10 @@ async function findAudioFile(): Promise<AudioBuffer | null> {
       }
       const arrayBuf = await res.arrayBuffer();
       const buf = await c.decodeAudioData(arrayBuf);
-      cachedBuffer = buf;
-      fileCheckDone = true;
+      if (!src) {
+        cachedBuffer = buf;
+        fileCheckDone = true;
+      }
       console.log(`[Ambient] Loaded custom audio from ${path}`);
       return buf;
     } catch (e) {
@@ -36,7 +42,9 @@ async function findAudioFile(): Promise<AudioBuffer | null> {
       continue;
     }
   }
-  fileCheckDone = true;
+  if (!src) {
+    fileCheckDone = true;
+  }
   console.log('[Ambient] No custom audio file found, using synth fallback');
   return null;
 }
@@ -54,9 +62,11 @@ interface UseAmbientMusicOptions {
   phase: Phase;
   isMuted: boolean;
   volume: number;
+  src?: string;
 }
 
-export default function useAmbientMusic({ phase, isMuted, volume }: UseAmbientMusicOptions) {
+export default function useAmbientMusic({ phase, isMuted, volume, src }: UseAmbientMusicOptions) {
+  // Example: pass src="/music/custom-track.mp3" to override the default theme lookup
   console.log('[Ambient] Hook called with phase:', phase, 'muted:', isMuted, 'vol:', volume);
   const nodesRef = useRef<Record<string, any>>({});
   const currentPhaseRef = useRef<Phase>('lobby');
@@ -84,7 +94,7 @@ export default function useAmbientMusic({ phase, isMuted, volume }: UseAmbientMu
     const c = getCtx();
     const now = c.currentTime;
 
-    findAudioFile().then((buffer) => {
+    findAudioFile(src).then((buffer) => {
       if (cancelledRef.current) return;
 
       if (buffer) {
@@ -160,7 +170,7 @@ export default function useAmbientMusic({ phase, isMuted, volume }: UseAmbientMu
         nodesRef.current = {};
       }, 200);
     };
-  }, [phase, isMuted, volume]);
+  }, [phase, isMuted, volume, src]);
 
   useEffect(() => {
     if (gainRef.current) {
