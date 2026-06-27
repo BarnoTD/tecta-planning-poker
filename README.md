@@ -14,10 +14,10 @@ Turn story point estimation into a real-time, arcade-style multiplayer card game
 
 **Not your average Planning Poker.** Here's what sets it apart:
 
-- **🎮 It's a video game, not a spreadsheet** — CRT scanline overlay, 3D card flip animations, screen shake on reveal, confetti explosions on consensus, synthwave SFX, ambient music. Every interaction *feels* like something.
-- **🔗 Zero infrastructure, peer-to-peer** — No servers, no databases, no accounts. Uses WebRTC mesh networking via Yjs. Share a link, that's it. $0 to run.
-- **🤫 Cryptographically secret voting** — SHA-256 commit-reveal scheme prevents the last voter from anchoring to the group. No one sees your vote until everyone has locked in.
-- **🎵 Bring your own soundtrack** — Drop an `.mp3`/`.ogg`/`.wav` into `public/music/` and it loops during gameplay. Falls back to a generative synth drone if no file is found.
+- **It's a video game, not a spreadsheet** — CRT scanline overlay, 3D card flip animations, screen shake on reveal, confetti explosions on consensus, synthwave SFX, ambient music. Every interaction *feels* like something.
+- **Zero infrastructure, peer-to-peer** — No servers, no databases, no accounts. Uses WebRTC mesh networking via Yjs. Share a link, that's it. $0 to run.
+- **Cryptographically secret voting** — SHA-256 commit-reveal scheme prevents the last voter from anchoring to the group. No one sees your vote until everyone has locked in.
+- **Bring your own soundtrack** — Drop an `.mp3`/`.ogg`/`.wav` into `public/music/` and it loops during gameplay. Falls back to a generative synth drone if no file is found.
 
 ---
 
@@ -48,11 +48,11 @@ Open the URL printed in your terminal and share your room link. Works the same w
 
 You and your team enter a room. One ticket at a time, you estimate story points — but it *feels* like a game show.
 
-1. **🪑 Lobby** — Join a room via link. See who's here. Ready up when your team's complete. The room code is in the URL — bookmark it, share it, done.
-2. **🗳️ Vote** — The current ticket appears. Everyone secretly picks an estimate (0, ½, 1, 2, 3, 5, 8, 13, 21, ?, ☕). Your vote is SHA-256 hashed before it leaves your browser — nobody sees it until the reveal.
-3. **🎴 Reveal** — Everyone has voted. Cards flip simultaneously with a 3D animation. The table sees all estimates at once. No anchoring, no bias.
-4. **💬 Discuss** — Votes diverged? Outliers explain their reasoning. The screen shakes on big swings. Synth effects punctuate the moment.
-5. **🎉 Results** — Consensus reached? Confetti fires. Move to the next ticket or export the session.
+1. **Lobby** — Join a room via link. See who's here. Ready up when your team's complete. The room code is in the URL — bookmark it, share it, done.
+2. **Vote** — The current ticket appears. Everyone secretly picks an estimate (0, ½, 1, 2, 3, 5, 8, 13, 21, ?, ☕). Your vote is SHA-256 hashed before it leaves your browser — nobody sees it until the reveal.
+3. **Reveal** — Everyone has voted. Cards flip simultaneously with a 3D animation. The table sees all estimates at once. No anchoring, no bias.
+4. **Discuss** — Votes diverged? Outliers explain their reasoning. The screen shakes on big swings. Synth effects punctuate the moment.
+5. **Results** — Consensus reached? Confetti fires. Move to the next ticket or export the session.
 
 ### The Magic
 
@@ -62,13 +62,13 @@ Every vote is **commit-reveal**: submit a hash first, reveal the plaintext after
 
 ## Features
 
-### 🌐 Multiplayer Magic
+### Multiplayer Magic
 
 - **Share a link, that's it** — Zero-friction join. No login, no accounts, no signup flow.
 - **Real-time P2P** — WebRTC mesh via Yjs. Every player connected directly. No backend, no server costs, no data leaves your mesh.
 - **Room-based sessions** — Unique room ID in the URL. Share it, bookmark it, done.
 
-### 🕹️ Arcade Juice
+### Arcade Juice
 
 - **CRT scanline overlay** — That retro monitor feel, baked into the UI
 - **3D card flips** — Framer-motion animated reveal with perspective transforms
@@ -77,7 +77,7 @@ Every vote is **commit-reveal**: submit a hash first, reveal the plaintext after
 - **Synthwave SFX** — Web Audio API generated sound effects for every action
 - **Ambient music** — Generative synth drone or custom file-based soundtrack
 
-### ⚡ Power Features
+### Power Features
 
 - **CSV/JSON import** — Drag-and-drop ticket loading via PapaParse
 - **Jira/Linear export** — Download formatted CSV of final estimates
@@ -170,15 +170,3 @@ tecta/
 Place a file in `public/music/` named `theme.mp3`, `theme.ogg`, or `theme.wav`. The app loads it via Web Audio API and loops it during voting/reveal/discussion phases. Falls back to a synth drone if no file is found. Respects the volume slider and mute toggle in Settings.
 
 See `public/music/README.md` for details.
-
----
-
-## Roadmap
-
-Tecta is in active development. See [`.paul/ROADMAP.md`](.paul/ROADMAP.md) for the full history and what's coming next.
-
----
-
-## License
-
-Not yet decided.
