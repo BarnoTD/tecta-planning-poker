@@ -32,6 +32,8 @@ Turn story point estimation into a real-time, arcade-style multiplayer card game
 ### Or run locally
 
 ```bash
+bash setup.sh
+# or manually:
 npm install
 npm run dev
 ```
