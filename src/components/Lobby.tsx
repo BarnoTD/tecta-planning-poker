@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
-import type { Player } from '@/lib/crdt-schema';
+import type { Player, Ticket } from '@/lib/crdt-schema';
 import { getRoomUrl } from '@/lib/room';
+import ImportView from '@/components/ImportView';
 
 interface LobbyProps {
   players: Player[];
@@ -9,6 +10,8 @@ interface LobbyProps {
   onToggleReady: () => void;
   onStartGame: () => void;
   roomId: string;
+  ticketCount?: number;
+  onImportTickets?: (tickets: Ticket[]) => void;
 }
 
 interface LobbyPlayerCardProps {
@@ -49,7 +52,7 @@ function LobbyPlayerCard({ player, isCurrentPlayer, hostId }: LobbyPlayerCardPro
       </div>
       <div className="flex items-center gap-2">
         {player.ready ? (
-          <span className="text-poker-neon text-xs font-semibold px-2 py-0.5 rounded-full bg-poker-neon/10 border border-poker-neon/30">
+          <span className="text-poker-neon text-xs font-semibold px-2 py-0.5 rounded-full bg-poker-neon/10 border border-poker-neon/30 glow-pulse">
             READY
           </span>
         ) : (
@@ -72,8 +75,11 @@ export default function Lobby({
   onToggleReady,
   onStartGame,
   roomId,
+  ticketCount = 0,
+  onImportTickets,
 }: LobbyProps): JSX.Element {
   const [copied, setCopied] = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const roomUrl = getRoomUrl(roomId);
 
   const handleCopyLink = useCallback(() => {
@@ -83,15 +89,17 @@ export default function Lobby({
     });
   }, [roomUrl]);
 
-  const allReady = players.length >= 2 && players.every((p) => p.ready);
+  const canStart = players.length >= 2 && players.every((p) => p.ready) && ticketCount > 0;
+  const noTickets = ticketCount === 0;
   const currentPlayer = players.find((p) => p.id === playerId);
 
   return (
+    <>
     <div className="min-h-screen bg-poker-crt flex flex-col items-center p-4 sm:p-8">
       <div className="w-full max-w-lg">
         <div className="text-center mb-8">
           <h1 className="font-pixel text-poker-gold text-lg sm:text-xl md:text-2xl tracking-wider mb-2">
-            POINT BALATRO
+            TECTA
           </h1>
           <p className="text-poker-table-light text-xs font-pixel">
             Planning Poker, But Fun
@@ -110,6 +118,23 @@ export default function Lobby({
             >
               {copied ? 'COPIED!' : 'COPY LINK'}
             </button>
+          </div>
+        </div>
+
+        <div className="bg-poker-table/20 border border-poker-table-light/20 rounded-xl p-3 mb-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="font-pixel text-poker-table-light text-[10px]">TICKETS</span>
+              <span className="ml-2 font-pixel text-white text-sm">{ticketCount}</span>
+            </div>
+            {playerId === hostId && onImportTickets && (
+              <button
+                onClick={() => setShowImport(true)}
+                className="px-3 py-1.5 rounded-lg border border-poker-table-light/30 text-poker-table-light text-[10px] font-pixel hover:bg-poker-table-light/10 transition-colors"
+              >
+                + IMPORT
+              </button>
+            )}
           </div>
         </div>
 
@@ -153,20 +178,29 @@ export default function Lobby({
           {playerId === hostId && (
             <button
               onClick={onStartGame}
-              disabled={!allReady}
+              disabled={!canStart}
               className={`
                 w-full py-3 px-6 rounded-xl font-pixel text-xs tracking-wider transition-all duration-200
-                ${allReady
+                ${canStart
                   ? 'bg-poker-gold/20 border border-poker-gold/40 text-poker-gold hover:bg-poker-gold/30 cursor-pointer'
                   : 'bg-poker-table-light/10 border border-poker-table-light/20 text-poker-table-light/40 cursor-not-allowed'
                 }
               `}
             >
-              START GAME {!allReady && `(${players.length >= 2 ? 'waiting for all ready' : 'need 2+ players'})`}
+              START GAME{!canStart && (
+                noTickets ? ' (import tickets first)' : players.length < 2 ? ' (need 2+ players)' : ' (waiting for all ready)'
+              )}
             </button>
           )}
         </div>
       </div>
     </div>
+      {showImport && onImportTickets && (
+        <ImportView
+          onImport={onImportTickets}
+          onClose={() => setShowImport(false)}
+        />
+      )}
+    </>
   );
 }

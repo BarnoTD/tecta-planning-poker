@@ -15,6 +15,7 @@ interface UseGameStateReturn {
   isHost: (playerId: string) => boolean;
   toggleReady: (playerId: string) => void;
   removePlayer: (playerId: string) => void;
+  transferHost: (newHostId: string) => void;
   currentState: GameState | null;
   hostId: string;
   renderTick: number;
@@ -100,6 +101,16 @@ export default function useGameState(doc: Doc | null): UseGameStateReturn {
     [doc],
   );
 
+  const transferHost = useCallback(
+    (newHostId: string): void => {
+      if (!doc) return;
+      doc.transact(() => {
+        stateRef.current.set('hostId', newHostId);
+      });
+    },
+    [doc],
+  );
+
   const toggleReady = useCallback(
     (playerId: string): void => {
       if (!doc) return;
@@ -171,6 +182,7 @@ export default function useGameState(doc: Doc | null): UseGameStateReturn {
       isHost: () => false,
       toggleReady: () => {},
       removePlayer: () => {},
+      transferHost: () => {},
       currentState: null,
       hostId: '',
       renderTick: 0,
@@ -190,6 +202,7 @@ export default function useGameState(doc: Doc | null): UseGameStateReturn {
     isHost,
     toggleReady,
     removePlayer,
+    transferHost,
     currentState,
     hostId: currentState?.hostId || '',
     renderTick,

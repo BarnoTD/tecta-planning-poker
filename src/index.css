@@ -52,19 +52,41 @@
 
 @keyframes shake {
   0%, 100% { transform: translate(0); }
-  10% { transform: translate(-2px, 1px); }
-  20% { transform: translate(2px, -1px); }
-  30% { transform: translate(-1px, 2px); }
-  40% { transform: translate(1px, -2px); }
-  50% { transform: translate(-2px, 0px); }
-  60% { transform: translate(2px, 1px); }
-  70% { transform: translate(0px, -1px); }
-  80% { transform: translate(-1px, 0px); }
-  90% { transform: translate(1px, 2px); }
+  10% { transform: translate(calc(var(--shake-intensity, 4px) * -1), calc(var(--shake-intensity, 4px) * 0.25)); }
+  20% { transform: translate(calc(var(--shake-intensity, 4px) * 0.5), calc(var(--shake-intensity, 4px) * -0.25)); }
+  30% { transform: translate(calc(var(--shake-intensity, 4px) * -0.25), calc(var(--shake-intensity, 4px) * 0.5)); }
+  40% { transform: translate(calc(var(--shake-intensity, 4px) * 0.25), calc(var(--shake-intensity, 4px) * -0.5)); }
+  50% { transform: translate(calc(var(--shake-intensity, 4px) * -0.5), 0); }
+  60% { transform: translate(calc(var(--shake-intensity, 4px) * 0.5), calc(var(--shake-intensity, 4px) * 0.25)); }
+  70% { transform: translate(0, calc(var(--shake-intensity, 4px) * -0.25)); }
+  80% { transform: translate(calc(var(--shake-intensity, 4px) * -0.25), 0); }
+  90% { transform: translate(calc(var(--shake-intensity, 4px) * 0.25), calc(var(--shake-intensity, 4px) * 0.5)); }
 }
 
 .screen-shake {
-  animation: shake 0.3s ease-in-out;
+  animation: shake var(--shake-duration, 300ms) ease-out;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 4px rgba(52, 211, 153, 0.2); }
+  50% { box-shadow: 0 0 12px rgba(52, 211, 153, 0.5); }
+}
+
+.glow-pulse {
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+@keyframes shuffle-card {
+  0% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-8px) scaleY(1.1); }
+  100% { transform: translateY(0) scaleY(1); }
+}
+
+@keyframes float-card {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-20px) rotate(2deg); }
+  50% { transform: translateY(-10px) rotate(-1deg); }
+  75% { transform: translateY(-25px) rotate(1deg); }
 }
 
 body {

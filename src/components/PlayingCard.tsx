@@ -7,6 +7,7 @@ interface PlayingCardProps {
   selected?: boolean;
   disabled?: boolean;
   small?: boolean;
+  style?: React.CSSProperties;
   onSelect?: () => void;
 }
 
@@ -16,6 +17,7 @@ export default function PlayingCard({
   selected = false,
   disabled = false,
   small = false,
+  style,
   onSelect,
 }: PlayingCardProps): JSX.Element {
   const colorKey = getColorKey(value);
@@ -27,12 +29,19 @@ export default function PlayingCard({
       whileHover={!disabled ? { scale: 1.08, y: -6 } : undefined}
       whileTap={!disabled ? { scale: 0.95 } : undefined}
       animate={{
-        y: selected ? -12 : 0,
-        scale: selected ? 1.1 : 1,
+        ...(selected
+          ? { y: [-12, -18, -12], scale: 1.1 }
+          : { y: 0, scale: 1 }),
       }}
-      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+      transition={{
+        y: selected
+          ? { duration: 2, repeat: Infinity, ease: 'easeInOut' }
+          : { type: 'spring', stiffness: 300, damping: 20 },
+        scale: { type: 'spring', stiffness: 300, damping: 20 },
+      }}
+      style={style}
       className={`
-        relative perspective-[800px] cursor-pointer
+        relative perspective-[1200px] cursor-pointer
         ${small ? 'w-16 h-24' : 'w-20 h-28 sm:w-24 sm:h-34'}
         ${disabled ? 'opacity-40 cursor-not-allowed' : ''}
         ${selected ? 'z-10' : 'z-0'}
@@ -56,7 +65,7 @@ export default function PlayingCard({
             flex items-center justify-center
             backface-hidden
           `}
-          style={{ backfaceVisibility: 'hidden' }}
+          style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
         >
           <div className="text-center">
             <div className={`font-pixel ${small ? 'text-lg' : 'text-2xl sm:text-3xl'} text-white drop-shadow-lg`}>
